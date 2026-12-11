@@ -83,5 +83,35 @@ with sync_playwright() as p:
     assert page.locator("#reelCounter").inner_text()==current
     page.close()
     print("PASS animated hero autoplay and pause",flush=True)
+    # Real Chromium UI with a simulated speech engine, not an audible-device test.
+    page=browser.new_page(viewport={"width":1440,"height":900},reduced_motion="reduce")
+    page.add_init_script("""
+      window.spokenScenes=[];
+      let pendingSpeech=null;
+      Object.defineProperty(window,"speechSynthesis",{value:{
+        getVoices:()=>[],
+        cancel:()=>{clearTimeout(pendingSpeech);pendingSpeech=null},
+        speak:u=>{window.spokenScenes.push({text:u.text,lang:u.lang});pendingSpeech=setTimeout(()=>u.onend&&u.onend(),250)}
+      },configurable:true});
+      window.SpeechSynthesisUtterance=function(text){this.text=text};
+    """)
+    page.goto(url)
+    assert page.evaluate("window.spokenScenes.length")==0
+    page.locator("#introListen").click()
+    assert page.locator("#introListen").get_attribute("aria-pressed")=="true"
+    page.wait_for_function("window.spokenScenes.length>=2")
+    assert page.evaluate("window.spokenScenes[0].lang")=="en-IN"
+    assert "Android" in page.evaluate("window.spokenScenes[0].text")
+    page.locator("#introListen").click()
+    assert page.locator("#introListen").get_attribute("aria-pressed")=="false"
+    page.locator("#language").click()
+    page.locator("#introListen").click()
+    page.wait_for_function("window.spokenScenes.some(s=>s.lang==='hi-IN')")
+    page.locator("#introListen").click()
+    assert page.locator("#introListen").get_attribute("aria-pressed")=="false"
+    page.locator("#transcriptLabel").click()
+    assert page.locator("#reelTranscript").is_visible()
+    page.close()
+    print("PASS narration opt-in, synchronized scene advance, bilingual speech request, stop and transcript (mocked speech engine)",flush=True)
     browser.close()
 server.shutdown()
