@@ -1,15 +1,36 @@
 # Generate reproducible original speech tracks; no API keys or paid services.
 import pathlib, subprocess, tempfile, json
 NARRATION = json.loads("[[\"In twenty twenty-six, I built with what I had. One Android phone, curiosity, and a little help from AI. This is my journey.\",\"साल दो हजार छब्बीस में मैंने उपलब्ध साधनों से शुरुआत की। एक एंड्रॉयड फोन, जिज्ञासा और ए आई की मदद। यह मेरी यात्रा है।\"],[\"With Arctis, I explored how ideas become systems. Building meant testing, reviewing, and getting the details right.\",\"आर्कटिस के साथ मैंने विचारों को सिस्टम में बदलने का प्रयास किया। निर्माण का मतलब था जाँच, समीक्षा और छोटी बातों को सही करना।\"],[\"GullyArc brought familiar Indian street games into a digital prototype. A piece of home, reimagined through code.\",\"गली आर्क ने भारतीय गली के खेलों को एक डिजिटल प्रोटोटाइप में बदला। कोड के माध्यम से अपने घर की एक झलक।\"],[\"The Comfort Table explored a different kind of creativity: food, memory, and the stories we share.\",\"द कम्फर्ट टेबल में रचनात्मकता का एक अलग रूप था। भोजन, यादें और वे कहानियाँ जो हम साझा करते हैं।\"],[\"Not every experiment worked. But each one left something to learn. One phone. One year. No limits. Hello, twenty twenty-seven.\",\"हर प्रयोग सफल नहीं हुआ। लेकिन हर प्रयास ने कुछ सिखाया। एक फोन। एक साल। कोई सीमा नहीं। स्वागत है, दो हजार सत्ताईस।\"]]")
-out = pathlib.Path("assets/narration")
+# Kokoro-82M (Apache-2.0): https://huggingface.co/hexgrad/Kokoro-82M
+# CPU-only synthesis during CI. eSpeak is used for phonemes, not the audible voice.
+import sys
+subprocess.run([sys.executable,"-m","pip","install","--quiet","--index-url","https://download.pytorch.org/whl/cpu","torch==2.6.0"],check=True)
+subprocess.run([sys.executable,"-m","pip","install","--quiet","kokoro==0.9.4","soundfile==0.13.1"],check=True)
+import numpy as np
+import soundfile as sf
+import torch
+from kokoro import KPipeline
+torch.set_num_threads(2)
+pipes={"en":KPipeline(lang_code="a",repo_id="hexgrad/Kokoro-82M",device="cpu"),"hi":KPipeline(lang_code="h",repo_id="hexgrad/Kokoro-82M",device="cpu")}
+voices={"en":"am_michael","hi":"hm_omega"}
+out=pathlib.Path("assets/narration")
 out.mkdir(parents=True,exist_ok=True)
-for index, scene in enumerate(NARRATION,1):
-    for language, text in zip(("en","hi"),scene):
-        target=out/f"{language}-{index}.mp3"
-        with tempfile.TemporaryDirectory() as temp:
-            wav=pathlib.Path(temp)/"voice.wav"
-            subprocess.run(["espeak-ng","-v","en-in" if language=="en" else "hi","-s","145","-p","45","-a","145","-w",str(wav),text],check=True)
-            subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-i",str(wav),"-af","highpass=f=80,lowpass=f=7800,loudnorm=I=-16:TP=-1.5:LRA=7,apad=pad_dur=0.35","-ar","24000","-ac","1","-codec:a","libmp3lame","-b:a","48k",str(target)],check=True)
-        duration=float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",str(target)]))
-        assert 2<duration<45 and target.stat().st_size>1000
-        print("AUDIO_GENERATED",target,duration,target.stat().st_size,flush=True)
+with tempfile.TemporaryDirectory() as temp:
+    for index, scene in enumerate(NARRATION,1):
+        for language,text in zip(("en","hi"),scene):
+            target=pathlib.Path(temp)/f"{language}-{index}.mp3"
+            wav=pathlib.Path(temp)/f"{language}-{index}.wav"
+            chunks=[]
+            for _,_,audio in pipes[language](text,voice=voices[language],speed=0.94):
+                if audio is not None:
+                    chunks.extend([audio.detach().cpu().numpy(),np.zeros(2400,dtype=np.float32)])
+            assert chunks
+            samples=np.concatenate(chunks)
+            assert np.isfinite(samples).all() and np.max(np.abs(samples))>0.01
+            sf.write(wav,samples,24000,subtype="PCM_16")
+            subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-i",str(wav),"-af","highpass=f=65,loudnorm=I=-18:TP=-2:LRA=7,apad=pad_dur=0.25","-ar","24000","-ac","1","-codec:a","libmp3lame","-b:a","96k",str(target)],check=True)
+            duration=float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",str(target)]))
+            assert 2<duration<45 and target.stat().st_size>1000
+            print("NEURAL_AUDIO_GENERATED",target.name,voices[language],duration,target.stat().st_size,flush=True)
+    for f in pathlib.Path(temp).glob("*.mp3"):
+        (out/f.name).write_bytes(f.read_bytes())
