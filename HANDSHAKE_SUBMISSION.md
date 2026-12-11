@@ -1,13 +1,16 @@
-# Submission draft — updated 11 December 2026
+# Handshake submission package — 11 December 2026
 
 Title: ONE PHONE. ONE YEAR. NO LIMITS. — Pawansatoshi 2026
 
 URL: https://pawansatoshi2026.vercel.app/
 
-Cover: use the site's Cover PNG button to export 1800×1200 PNG.
+Cover (mandatory under official rules): use the site's Cover PNG button for the original 1800×1200 PNG.
 
-Description (407 characters; confirm GullyArc is a genuine meaningful moment before use):
+Description (433 characters; owner must confirm the chosen meaningful moment):
 
-I chose an interactive web app because my Android phone was central to how I built and learned in 2026. A moment I’m excited to share is turning Indian street games into a digital prototype with GullyArc. With ChatGPT, I built a bilingual virtual phone with seven chapters, ten dated GitHub records, real project screenshots and a private 2027 aspiration card. It celebrates progress, setbacks and learning.
+My Android phone became my creative studio in 2026. One meaningful moment was bringing Indian street games into a digital prototype with GullyArc. With ChatGPT, I created an interactive yearbook with seven full-screen moments, bilingual narration, real project screenshots, an interactive chart and a private 2027 aspiration card. I chose this format to turn a year of building, setbacks and learning into a story others can explore.
 
-The story covers verified April–December repository history rather than a complete January–December diary. AI-assisted creation disclosed. Community visibility and Share to Showcase must be enabled according to the supplied submission screen. December contest rulebook and India eligibility remain unverified. No entry submitted. See FINAL_JURY_AUDIT.md for test status and remaining checks.
+## Compliance
+Official December rules supplied by the entrant in Handshake_Year_in_Review_App_Challenge_Official_Rules.pdf. Appendix A page 7 explicitly includes India. Entrant must be an individual legal resident of an eligible country, 18/age of majority or older, physically in an eligible country at entry, with an active Handshake account and no disqualifying relationship. Personal eligibility is for the entrant to attest. Four equally weighted judging criteria; top 20 advance to second-round judges, top 3 receive USD 1,000 each. Deadline December 18 2026 11:59 PM PT = December 19 2026 1:29 PM IST. Winner notifications within 30 days; respond within seven days. No entry fee. Manual entry only; mass/automated entries prohibited. Review promotional license and Challenge Code of Conduct before submission.
+
+Learn brief: seven chronological full-screen highlights, consistent green/lime styling, title screen, thank-you closing, bilingual story, interactive chart/chapters and locally generated aspiration PNG; ten dated records as supporting archive. January–March not represented; no fabricated events. The selected moments and reflections are editorial proposals based on public work, not independent verification of private experiences. Owner confirmation and actual friend review remain manual. Community visibility and Share to Showcase must be set in the submission interface as instructed. No entry submitted.
