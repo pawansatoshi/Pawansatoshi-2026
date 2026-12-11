@@ -3,9 +3,19 @@ import pathlib, subprocess, tempfile, json
 NARRATION = json.loads("[[\"In twenty twenty-six, I built with what I had. One Android phone, curiosity, and a little help from AI. This is my journey.\",\"साल दो हजार छब्बीस में मैंने उपलब्ध साधनों से शुरुआत की। एक एंड्रॉयड फोन, जिज्ञासा और ए आई की मदद। यह मेरी यात्रा है।\"],[\"With Arctis, I explored how ideas become systems. Building meant testing, reviewing, and getting the details right.\",\"आर्कटिस के साथ मैंने विचारों को सिस्टम में बदलने का प्रयास किया। निर्माण का मतलब था जाँच, समीक्षा और छोटी बातों को सही करना।\"],[\"GullyArc brought familiar Indian street games into a digital prototype. A piece of home, reimagined through code.\",\"गली आर्क ने भारतीय गली के खेलों को एक डिजिटल प्रोटोटाइप में बदला। कोड के माध्यम से अपने घर की एक झलक।\"],[\"The Comfort Table explored a different kind of creativity: food, memory, and the stories we share.\",\"द कम्फर्ट टेबल में रचनात्मकता का एक अलग रूप था। भोजन, यादें और वे कहानियाँ जो हम साझा करते हैं।\"],[\"Not every experiment worked. But each one left something to learn. One phone. One year. No limits. Hello, twenty twenty-seven.\",\"हर प्रयोग सफल नहीं हुआ। लेकिन हर प्रयास ने कुछ सिखाया। एक फोन। एक साल। कोई सीमा नहीं। स्वागत है, दो हजार सत्ताईस।\"]]")
 # Kokoro-82M (Apache-2.0): https://huggingface.co/hexgrad/Kokoro-82M
 # CPU-only synthesis during CI. eSpeak is used for phonemes, not the audible voice.
-import sys
-subprocess.run([sys.executable,"-m","pip","install","--quiet","--index-url","https://download.pytorch.org/whl/cpu","torch==2.6.0"],check=True)
-subprocess.run([sys.executable,"-m","pip","install","--quiet","kokoro==0.9.4","soundfile==0.13.1"],check=True)
+import sys, os
+# Use a clean Python 3.12 environment and explicitly install every direct dependency.
+if os.environ.get("NARRATION_VENV") != "1":
+    with tempfile.TemporaryDirectory(prefix="neural-tts-") as venv:
+        subprocess.run(["python3.12","-m","venv",venv],check=True)
+        python=str(pathlib.Path(venv)/"bin/python")
+        subprocess.run([python,"-m","pip","install","--disable-pip-version-check","numpy==1.26.4","soundfile==0.13.1"],check=True)
+        subprocess.run([python,"-m","pip","install","--disable-pip-version-check","--index-url","https://download.pytorch.org/whl/cpu","torch==2.6.0"],check=True)
+        subprocess.run([python,"-m","pip","install","--disable-pip-version-check","kokoro==0.9.4","numpy==1.26.4","soundfile==0.13.1"],check=True)
+        subprocess.run([python,"-m","pip","check"],check=True)
+        subprocess.run([python,"-c","import numpy, soundfile, torch, kokoro; print('NEURAL_DEPENDENCIES_OK',numpy.__version__,torch.__version__)"],check=True)
+        subprocess.run([python,str(pathlib.Path(__file__).resolve())],env={**os.environ,"NARRATION_VENV":"1"},check=True)
+    sys.exit(0)
 import numpy as np
 import soundfile as sf
 import torch
