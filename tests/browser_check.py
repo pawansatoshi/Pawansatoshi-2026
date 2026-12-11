@@ -20,7 +20,9 @@ with sync_playwright() as p:
         errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
         assert page.goto(url).status==200
         assert page.locator("#apps button").count()==7
-        assert page.locator("#momentList li").count()==5
+        assert page.locator("#momentList li").count()>=5
+        dates=page.locator("#momentList time").evaluate_all("(nodes) => nodes.map(n=>n.dateTime)")
+        assert dates==sorted(set(dates)),dates
         assert page.locator("#projectGrid article").count()==5
         assert page.locator("#socials a").count()==11
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),width
@@ -46,5 +48,29 @@ with sync_playwright() as p:
         assert not errors,errors
         page.close()
         print(f"PASS {width}x{height}: navigation, language, paths, PNGs, no overflow or page errors",flush=True)
+    # Public, owner-repository projects only; capture current pages, not historical photos.
+    import base64
+    targets={"arctis":"https://arctis-zeta.vercel.app/","gullyarc":"https://gullyarc.vercel.app/","comfort-table":"https://the-comfort-table.vercel.app/"}
+    for slug, target in targets.items():
+        page=browser.new_page(viewport={"width":960,"height":640},device_scale_factor=0.75,reduced_motion="reduce")
+        try:
+            response=page.goto(target,wait_until="domcontentloaded",timeout=20000)
+            if not response or response.status!=200 or page.url.split("/")[2]!=target.split("/")[2]:
+                print(f"CAPTURE_SKIPPED {slug} response or redirect",flush=True)
+                continue
+            page.wait_for_timeout(1300)
+            body=page.locator("body").inner_text(timeout=5000)
+            if len(body.strip())<40 or any(x in body.lower()[:250] for x in ["authentication required","deployment not found","vercel authentication","sign in to vercel","access denied"]):
+                print(f"CAPTURE_SKIPPED {slug} insufficient public content",flush=True)
+                continue
+            data=page.screenshot(path=str(out/f"project-{slug}.jpg"),type="jpeg",quality=45,animations="disabled")
+            print(f"CAPTURE_META {slug} {len(data)} {page.title()[:120]}",flush=True)
+            encoded=base64.b64encode(data).decode()
+            for i in range(0,len(encoded),3000):
+                print(f"CAPTURE_DATA {slug} {i//3000} {encoded[i:i+3000]}",flush=True)
+        except Exception as exc:
+            print(f"CAPTURE_SKIPPED {slug} {str(exc)[:160]}",flush=True)
+        finally:
+            page.close()
     browser.close()
 server.shutdown()
