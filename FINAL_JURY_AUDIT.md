@@ -1,36 +1,45 @@
-# Final jury audit — 11 December 2026
-AI self-review using independent-review criteria; not official Handshake judging or an external human jury.
+# Final jury audit — updated 11 December 2026
+AI-assisted critical review, not an official Handshake jury or independent human review.
 
-## Verdict
-C. IMPROVEMENTS REQUIRED. December eligibility and exact rules unverified, and full-year personal narrative and browser verification incomplete. Do not claim prize eligibility or winning odds.
+## Current verdict
+B. TECHNICALLY READY — OFFICIAL ELIGIBILITY UNVERIFIED. The tested source, public deployment and submission assets are prepared. December rulebook, India prize eligibility and the owner's confirmation of the meaningful personal moment remain outstanding; no entry has been submitted. Native share and actual Android-device tests on the latest revision remain manual checks. Do not claim a guaranteed win.
 
-## Official research
-- December brief and submission UI supplied by creator: Year in Review, eligible formats include interactive web app; deadline Dec 18 2026 11:59 PM PT (Dec 19 13:29 IST), advertised $1,000, cover recommended 3:2 >=1200px, description <=500 characters, Showcase opt-in required for challenge entry.
-- General guidance: https://support.joinhandshake.com/hc/en-us/articles/39163147630487-AI-Showcase-in-Handshake
-- Submission/privacy: https://support.joinhandshake.com/hc/en-us/articles/43389244796823-Submit-Your-Project-from-a-Mission
-- General beta access: https://support.joinhandshake.com/hc/en-us/articles/43389121455255-What-is-AI-Skills-Studio (Dec 2 update lists US, Canada and European countries for initial access; not definitive December prize eligibility).
-- Historical November rules only: https://go.joinhandshake.com/rs/390-ZTF-353/images/Google_%20AI_Skills_Studio_Challenge_Contest_Official_Rules.pdf#page=2 — four 25% criteria, top 20 to judging panel; India in appendix A. PDF indexed text accessible; page screenshots failed. December rules and winner list not found. Age, residency, entry limits, exact judging, award distribution, IP terms and claiming requirements for December remain unresolved. No authenticated Showcase competitor review performed.
+## Competition evidence
+The creator-supplied December mission and submission screenshots establish the Year in Review brief, allowed interactive web app, $1,000 prize opportunity, deadline December 18 2026 11:59 PM PT (December 19 13:29 IST), recommended 3:2 cover at least 1200 px wide, description <=500 characters and required Showcase opt-in for entry.
+Official general guidance:
+- https://joinhandshake.com/learn/
+- https://support.joinhandshake.com/hc/en-us/articles/43389367922839-AI-Skills-Studio-on-Handshake-EDU-Partners
+- https://support.joinhandshake.com/hc/en-us/articles/43389121455255-What-is-AI-Skills-Studio
+- https://support.joinhandshake.com/hc/en-us/articles/39163147630487-AI-Showcase-in-Handshake
+- https://support.joinhandshake.com/hc/en-us/articles/43389244796823-Submit-Your-Project-from-a-Mission
+November contest rules are a historical reference ONLY: https://go.joinhandshake.com/rs/390-ZTF-353/images/Google_%20AI_Skills_Studio_Challenge_Contest_Official_Rules.pdf (the November countdown lock screen competition had its own criteria and eligibility; not applicable as December rules). Exact December official rulebook, India eligibility, age, entry limits, selection process and judging weights, prize claiming, IP terms, and verified previous winner comparisons not obtained. No invented rule or claim of eligibility.
 
-## Internal diagnostic (not official)
-| Criterion | Before | After | Rationale |
-|---|---:|---:|---|
-| Execution | 18 | 19 | Live source matches; navigation logic verified, browser verification pending |
-| Creativity | 18 | 19 | Smartphone metaphor strengthened by dated archive |
-| Value | 16 | 19 | Clearer evidence and failure/learning framing; personal memories remain thin |
-| Polish | 17 | 19 | Improved layout, disabled state, text/card wrapping; no measured accessibility/performance audit |
-| Total | 69 | 76 | Editorial assessment, not win probability |
+## Internal diagnostic (not official, not winning probability)
+| Criterion | Initial | Prior | Updated | Reason |
+|---|---:|---:|---:|---|
+| Execution | 18 | 19 | 22 | Six real Chromium viewports, PNG export, date order, language and navigation verified |
+| Creativity | 18 | 19 | 20 | Smartphone metaphor, broader narrative and real project screenshots |
+| Usefulness / Value | 16 | 19 | 20 | Ten dated records, evidence and visitor reflection; personal narrative still limited |
+| Polish | 17 | 19 | 22 | Actual imagery, no overflow in tested widths, measured Lighthouse scores |
+| Total | 69 | 76 | 84 | Editorial assessment, not an official jury score |
 
-## Fixes and evidence
-Source revision a8b99246c3743fee974e4933c658aa5c51cf3ebc. Five dated GitHub records added, September–December, explicitly limited to documented work rather than complete personal diary. Hero story revised, card word wrapping and unavailable-canvas handling improved, disabled control styling and empty status whitespace improved. All five featured repositories public and owned by pawansatoshi. NaiKiDukaan excluded. User confirmed prior social icon version works; all 11 target links preserved. No authentic project screenshots available to this review; do not fabricate them.
+## Implemented improvements
+- Ten dated public records cover April–December, replacing the earlier five-record September–December archive. January–March remains unrepresented; no fabricated memories.
+- Owner repositories only. Five flagship/project cards remain, and the dated archive uses additional public owner repositories. NaiKiDukaan excluded. See STORY_EVIDENCE.md for the immutable commit links and scope.
+- Three authentic project landing-page screenshots captured on 11 Dec 2026 in Chromium, visually reviewed and preserved locally: Arctis, GullyArc, The Comfort Table. Captures are current project interfaces, not dated historical photos. Source run https://github.com/pawansatoshi/Pawansatoshi-2026/actions/runs/48790343886, job 150001417661. Original Arctis repository mark and BuilderPass README-linked demo included.
+- All 11 social icon links retained, no visible URL text, bilingual captions/alt text.
+- Source content revision: https://github.com/pawansatoshi/Pawansatoshi-2026/commit/4b7d9216e71effca7aef1154602c1553004ae556
+- Test revision: https://github.com/pawansatoshi/Pawansatoshi-2026/commit/d3260b9adafa0c3d26aec75f43308d0993813a00
 
-## Tests
-Vercel reports source revision READY. Simulated DOM: 10 checks passed including unique IDs, all chapters, five moments, five projects, Hindi, path order, clear, 11 socials, excluded project, date order. Prior owner screenshots show earlier mobile layout. Local direct public HTTP attempt failed DNS; authenticated Vercel fetch is not an independent unauthenticated browser check. Chromium tests proposed/added separately; report actual CI result only after completed. Lighthouse not measured. Screen reader, real Android Chrome/Brave for latest revision, native sharing and external profiles still require validation.
-Cover PNG 1800x1200 verified by Pillow in working container. Site also generates PNG locally.
-Public URL: https://pawansatoshi2026.vercel.app/
-GitHub: https://github.com/pawansatoshi/Pawansatoshi-2026
+## Actual test results
+Latest content verified via Vercel HTTP 200 with ten records, three visual frames and 11 socials. Vercel deployment for test revision d3260b9adafa0c3d26aec75f43308d0993813a00 was READY.
+Real headless Chromium CI: https://github.com/pawansatoshi/Pawansatoshi-2026/actions/runs/48791000854 (job 150003733242), SUCCESS. Tested 320x720, 360x800, 390x844, 412x915, 768x1024, 1440x900. At each: navigation, seven chapters, path switching, EN/HI, ten unique ordered dates, three screenshot assets (natural width 720), 11 unique social links/no visible URL, three 1800x1200 PNG exports, no horizontal overflow or JavaScript page errors. Evidence artifact uploaded.
+Lighthouse 13.8.0 mobile lab, same run, local HTTP server serving exact checked-out source: performance 100, accessibility 100, best-practices 100, SEO 100, agentic-browsing 100. No listed scored audits below 0.9. Not field performance, not manual WCAG conformance, not contest scoring. Full report artifact available.
+Latest physical Android/Brave walkthrough, native sharing, manual screen-reader check and third-party social destination checks remain separate manual checks; previous owner confirmation of working socials retained. Vercel fetch uses authenticated connector, not independent anonymous-browser proof; owner previously opened public site. No fabricated test success.
 
 ## Submission
 Title: ONE PHONE. ONE YEAR. NO LIMITS. — Pawansatoshi 2026
-Description draft (owner confirmation required): I chose an interactive web app because my Android phone was central to how I built and learned in 2026. GullyArc brought a familiar Indian street game into a digital prototype. Using ChatGPT, I turned my year into a bilingual virtual smartphone with seven chapters, five dated GitHub records, and a private downloadable aspiration card. It tells the story of building, setbacks and learning, not just finished projects.
-
-Cover: 1800x1200 PNG via website Cover PNG button. Owner must confirm most meaningful moment and official rules before entry. Public social links are user-provided; consider whether personal contact profiles belong in a public contest submission (Handshake advises avoiding private contact details). No entry submitted.
+URL: https://pawansatoshi2026.vercel.app/
+Cover: 1800x1200 PNG, generated by website's Cover PNG button.
+Description draft: see HANDSHAKE_SUBMISSION.md (407 characters; confirm GullyArc moment with owner).
+AI acknowledgement included. User-provided personal social profiles remain at owner's request; review contest privacy restrictions once exact rules available. Do not submit before rule/eligibility check and owner confirmation.
