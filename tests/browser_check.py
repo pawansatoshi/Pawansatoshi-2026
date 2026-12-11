@@ -37,6 +37,20 @@ with sync_playwright() as p:
         assert page.locator("#flowSelected a").count()==2
         assert page.locator("#flowSelected a").first.get_attribute("href")=="#moment-2026-12-05"
         assert page.locator("#moment-2026-12-05").count()==1
+        assert page.locator("#storyPages .storyPage").count()==7
+        assert page.locator("#storyNav a").count()==7
+        story_dates=page.locator("#storyPages time").evaluate_all("(nodes) => nodes.map(n=>n.dateTime)")
+        assert story_dates==["2026-04-11","2026-07-23","2026-08-16","2026-09-06","2026-10-20","2026-11-26","2026-12-05"],story_dates
+        assert page.locator(".storyPage").evaluate_all("(nodes) => nodes.every(n=>n.getBoundingClientRect().height >= innerHeight - 2)")
+        assert page.locator("#closing").evaluate("(n) => n.getBoundingClientRect().height >= innerHeight - 2")
+        assert "Thank you" in page.locator("#closingTitle").inner_text()
+        assert page.locator("main > section").last.get_attribute("id")=="closing"
+        page.locator("#start").click()
+        page.wait_for_function("Math.abs(document.querySelector('#story').getBoundingClientRect().top)<25")
+        page.locator("#storyNav a").nth(2).click()
+        assert page.evaluate("location.hash")== "#story-3"
+        assert page.locator("#story-3 h3").inner_text()=="Creativity beyond blockchain"
+        assert page.locator("#storyPages .storyLinks a").count()==7
         assert page.locator("#apps button").count()==7
         assert page.locator("#momentList li").count()==10
         dates=page.locator("#momentList time").evaluate_all("(nodes) => nodes.map(n=>n.dateTime)")
@@ -56,6 +70,8 @@ with sync_playwright() as p:
         assert "7 / 7" in page.locator("#count").inner_text()
         page.locator("#language").click()
         assert page.locator("html").get_attribute("lang")=="hi"
+        assert "धन्यवाद" in page.locator("#closingTitle").inner_text()
+        assert "अप्रैल" in page.locator("#story-1 time").inner_text()
         assert page.locator(".visualFrame img").first.get_attribute("alt")==page.locator(".visualFrame img").first.get_attribute("data-alt-hi")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),("Hindi",width)
         page.locator("#language").click()
