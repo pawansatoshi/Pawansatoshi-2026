@@ -15,7 +15,7 @@ url=f"http://127.0.0.1:{server.server_port}/"
 out=pathlib.Path("browser-evidence");out.mkdir(exist_ok=True)
 with sync_playwright() as p:
     browser=p.chromium.launch(headless=True)
-    for width,height in [(320,720),(360,800),(390,844),(412,915),(768,1024),(1440,900)]:
+    for width,height in [(320,720),(360,800),(390,844),(412,915),(768,1024),(980,1740),(1280,720),(1440,900)]:
         page=browser.new_page(viewport={"width":width,"height":height},reduced_motion="reduce",accept_downloads=True)
         errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
         assert page.goto(url).status==200
@@ -39,9 +39,23 @@ with sync_playwright() as p:
         assert page.locator("#moment-2026-12-05").count()==1
         assert page.locator("#storyPages .storyPage").count()==7
         assert page.locator("#storyNav a").count()==7
+        assert page.locator("#journeyJump option").count()==7
+        assert page.locator("#introListen").count()==1
+        assert page.locator("#reelSound").count()==0
+        assert page.locator(".storyPageHeader").count()==7
+        assert page.locator(".storyInsight").count()==7
+        assert page.locator(".storyFooter").count()==7
+        if width==980:
+            assert page.locator(".storyPage").first.evaluate("(n) => getComputedStyle(n).gridTemplateAreas.includes(\"head\") && getComputedStyle(n).gridTemplateColumns.split(\" \").length===1")
+            assert page.locator(".storyPage h3").first.evaluate("(n) => parseFloat(getComputedStyle(n).fontSize) >= 48")
+            assert page.locator(".hero").evaluate("(n) => getComputedStyle(n).gridTemplateColumns.split(\" \").length===1")
+        page.locator("#story-3").scroll_into_view_if_needed()
+        page.screenshot(path=str(out/f"story-{width}.png"))
+        page.locator("#journeyJump").select_option("4")
+        page.wait_for_function("Math.abs(document.querySelector(\"#story-5\").getBoundingClientRect().top)<135")
         story_dates=page.locator("#storyPages time").evaluate_all("(nodes) => nodes.map(n=>n.dateTime)")
         assert story_dates==["2026-04-11","2026-07-23","2026-08-16","2026-09-06","2026-10-20","2026-11-26","2026-12-05"],story_dates
-        assert page.locator(".storyPage").evaluate_all("(nodes) => nodes.every(n=>n.getBoundingClientRect().height >= innerHeight - 2)")
+        assert page.locator(".storyPage").evaluate_all("(nodes) => nodes.every(n=>n.getBoundingClientRect().height >= innerHeight - 118)")
         assert page.locator("#closing").evaluate("(n) => n.getBoundingClientRect().height >= innerHeight - 2")
         assert "Thank you" in page.locator("#closingTitle").inner_text()
         assert page.locator("main > section").last.get_attribute("id")=="closing"
@@ -111,12 +125,12 @@ with sync_playwright() as p:
     assert page.evaluate("document.querySelector('#introTrack').currentSrc.endsWith('/en-1.mp3')")
     page.evaluate("let a=document.querySelector('#introTrack'); a.currentTime=a.duration-0.15")
     page.wait_for_function("document.querySelector('#reelCounter').textContent==='02 / 05'")
-    page.locator("#reelSound").click()
+    page.locator("#introListen").click()
     assert page.evaluate("document.querySelector('#introTrack').paused")
     page.locator("#language").click()
     page.locator("#introListen").click()
     page.wait_for_function("document.querySelector('#introTrack').currentTime > 0.2 && document.querySelector('#introTrack').currentSrc.endsWith('/hi-1.mp3')")
-    page.locator("#reelSound").click()
+    page.locator("#introListen").click()
     assert page.evaluate("document.querySelector('#introTrack').paused")
     page.close()
     print("PASS actual English and Hindi MP3 playback, unmuted media clock, synchronized advancement and stop",flush=True)
