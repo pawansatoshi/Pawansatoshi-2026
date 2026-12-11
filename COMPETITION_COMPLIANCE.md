@@ -1,0 +1,2 @@
+# Competition compliance
+User-supplied Handshake brief: 2026 personal recap, AI-assisted creation, public link or supported file, recommended cover 3:2 >=1200px, description <=500 characters, Community visibility and Share to Showcase. Deadline Dec 18 2026 11:59 PM PT (Dec 19 13:29 IST). Official full rules, judging criteria and Indian prize eligibility remain unverified. No submission made. No guarantee of winning.

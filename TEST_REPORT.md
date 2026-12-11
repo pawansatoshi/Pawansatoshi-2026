@@ -1,0 +1,2 @@
+# Test report
+Previous deployment dpl_AgWz7ULTfsgCWnZGqfhSNGrcM4XC was READY; root and SVG returned HTTP 200 using Vercel fetch. Simulated DOM checks: seven chapter buttons, all chapters reached, last chapter, Hindi switch, reading-path order and clear field passed. Cover SVG 1800x1200. Real Android, browser layout, canvas download, native sharing, independent human review and Lighthouse are pending. No fabricated scores.
