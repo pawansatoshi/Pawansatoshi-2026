@@ -19,6 +19,24 @@ with sync_playwright() as p:
         page=browser.new_page(viewport={"width":width,"height":height},reduced_motion="reduce",accept_downloads=True)
         errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
         assert page.goto(url).status==200
+        assert page.locator("#reelDots button").count()==5
+        assert page.locator("#reelCounter").inner_text()=="01 / 05"
+        assert page.locator("#reelPlay").get_attribute("aria-label")=="Play slideshow"
+        page.locator("#reelNext").click()
+        assert page.locator("#reelCounter").inner_text()=="02 / 05"
+        assert page.locator("#reelVisual img").get_attribute("src")=="/assets/project-arctis.svg"
+        page.locator("#reelDots button").nth(4).click()
+        assert page.locator("#reelCounter").inner_text()=="05 / 05"
+        assert page.locator("#reelNext").is_disabled()
+        page.locator("#reelPlay").click()
+        assert page.locator("#reelCounter").inner_text()=="01 / 05"
+        page.locator("#reelPlay").click()
+        assert page.locator("#flowChart button").count()==9
+        assert sum(int(v) for v in page.locator("#flowChart button strong").all_inner_texts())==10
+        page.locator("#flowChart button").nth(8).click()
+        assert page.locator("#flowSelected a").count()==2
+        assert page.locator("#flowSelected a").first.get_attribute("href")=="#moment-2026-12-05"
+        assert page.locator("#moment-2026-12-05").count()==1
         assert page.locator("#apps button").count()==7
         assert page.locator("#momentList li").count()==10
         dates=page.locator("#momentList time").evaluate_all("(nodes) => nodes.map(n=>n.dateTime)")
@@ -55,5 +73,15 @@ with sync_playwright() as p:
         assert not errors,errors
         page.close()
         print(f"PASS {width}x{height}: navigation, language, paths, PNGs, screenshots, no overflow or page errors",flush=True)
+    page=browser.new_page(viewport={"width":390,"height":844},reduced_motion="no-preference")
+    page.goto(url)
+    page.locator("#heroReel").scroll_into_view_if_needed()
+    page.wait_for_function("document.querySelector('#reelCounter').textContent==='02 / 05'",timeout=11000)
+    page.locator("#reelPlay").click()
+    current=page.locator("#reelCounter").inner_text()
+    page.wait_for_timeout(6500)
+    assert page.locator("#reelCounter").inner_text()==current
+    page.close()
+    print("PASS animated hero autoplay and pause",flush=True)
     browser.close()
 server.shutdown()
