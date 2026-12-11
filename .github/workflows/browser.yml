@@ -14,6 +14,15 @@ jobs:
       - run: python -m pip install playwright==1.52.0
       - run: python -m playwright install --with-deps chromium
       - run: python tests/browser_check.py
+      - name: Lighthouse mobile lab audit
+        run: |
+          python -m http.server 4173 --bind 127.0.0.1 >/tmp/yearbook-http.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 15); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium || python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
+          npx --yes lighthouse@13.8.0 http://127.0.0.1:4173/ --chrome-flags="--headless --no-sandbox" --output=json --output-path=browser-evidence/lighthouse-mobile.json --quiet
+          python -c 'import json; d=json.load(open("browser-evidence/lighthouse-mobile.json")); print("LIGHTHOUSE_MOBILE", {k:round(v["score"]*100) for k,v in d["categories"].items() if v["score"] is not None}); print("LIGHTHOUSE_ISSUES", [(k,v.get("title"),v.get("score")) for k,v in d["audits"].items() if v.get("scoreDisplayMode") in ("binary","numeric") and v.get("score") is not None and v["score"]<0.9][:20])'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
